@@ -1,0 +1,15 @@
+[sandbox]
+agent_default = "floo"
+
+[sandbox.providers.floo.config]
+app_name = "agentenv-hello"
+allow_production = true
+image_name = "docker.io/library/python:3.12-slim"
+image_digest = "sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016"
+command = ["sh", "-ec", "python -m pip install --quiet 'agentenv-framework-protocol[agent]==0.1.692'; exec python -c \"$AGENT_PROGRAM\""]
+
+[stores]
+document = "local"
+object = "local"
+image = "local"
+secret = "local"
