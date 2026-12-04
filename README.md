@@ -7,6 +7,20 @@ python -m pip install agentenv-floo
 agent-env plugin show agentenv-floo
 ```
 
+## Run the word counter
+
+Set `FLOO_API_KEY` and `FLOO_ORG_ID` for your floo org. With Git and [uv](https://docs.astral.sh/uv/) installed, run:
+
+```sh
+git clone https://github.com/getfloo/agentenv-floo.git
+cd agentenv-floo
+uv run --python 3.12 examples/hello/run.py
+```
+
+The agent counts the words in `hello from floo` and prints `Word counter returned: 3 words`. The example uses a short-lived, billable floo sandbox and closes it after the request. It requires no model key. The [example configuration](examples/hello/config.toml) selects the published provider.
+
+## Configure your own agent
+
 Set `FLOO_API_KEY` to your floo API key, `FLOO_ORG_ID` to your org ID, and `FLOO_API_URL` to `https://api.getfloo.com`. Keep the API key in the process environment.
 
 In `.agentenv/config.toml`, set `agent_default = "floo"` under `[sandbox]`. Under `[sandbox.providers.floo.config]`, set `image_name` to your registered agent's public registry image, `image_digest` to its exact SHA-256 digest, and `command` to the argument list that starts its A2A server. Set `allow_production = true` to use the prod API.
