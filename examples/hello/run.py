@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.11.4"
-# dependencies = ["agentenv-floo==0.0.1"]
+# dependencies = ["agentenv-floo==0.0.2"]
 # ///
 """Deploy a word-count agent to floo and verify its reply."""
 import asyncio
