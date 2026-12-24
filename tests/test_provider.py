@@ -140,3 +140,40 @@ async def test_refuses_partial_egress_before_allocation(target, monkeypatch, hos
         await p.create_sandbox(image_name="example.test/agent", port=9000, env={},
                                memory=512, disk_size_gb=4, network_policy=policy)
     create.assert_not_awaited()
+
+
+async def test_sandbox_transport_uses_supported_wire(target, monkeypatch):
+    from floo_sandbox import carrier, wire
+
+    # Keep the SDK intact through request serialization and stub the HTTP response.
+    monkeypatch.setattr(module, "DEV_API", "http://127.0.0.1:1")
+    monkeypatch.setenv("FLOO_API_URL", module.DEV_API)
+    request = MagicMock()
+    monkeypatch.setattr(carrier.Kept, "answer", request)
+    response = request.return_value.__enter__.return_value
+    response.status = 200
+    answers = {
+        "app": carrier.packed({"app_id": "app-test"}),
+        "create": carrier.packed({"sandbox_id": "sb-test"}),
+        "session": carrier.packed({}),
+        "tunnels": carrier.packed({"tunnels": {"9000": {"host": "agent.example.test", "port": 443}}}),
+        "terminate": carrier.packed({"exit_code": 0}),
+        "direct": carrier.packed({}),
+    }
+    response.read.side_effect = lambda: answers[request.call_args.args[0].rsplit("/", 1)[-1]]
+    sandbox = await provider().create_sandbox(
+        image_name="example.test/agent", port=9000, env={},
+        cpu=1, memory=512, disk_size_gb=10, timeout=60,
+    )
+    try:
+        assert sandbox.tunnel_urls == {9000: "https://agent.example.test"}
+    finally:
+        await sandbox.terminate()
+
+    assert [c.args[0].split("/")[-1] for c in request.call_args_list] == [
+        "app", "create", "session", "tunnels", "direct", "terminate",
+    ]
+    for call in request.call_args_list:
+        version = call.args[2]["Floo-Sandbox-Wire"]
+        wire.served(version)
+        assert int(version) >= 2

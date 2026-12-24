@@ -1,9 +1,10 @@
 # floo for AgentEnv
 
-Run a container-mode AgentEnv agent on floo using its pinned public image and startup command.
+Run a container-mode AgentEnv agent on floo using its pinned public image and startup command. Install from the repository root with Python 3.11.4 or later. Version 0.0.2 pins `floo-sandbox==0.5.5`. The 0.0.1 release pins an older SDK that can fail before the first command.
 
 ```sh
-python -m pip install agentenv-floo
+python -m pip install .
+python -m pip check
 agent-env plugin show agentenv-floo
 ```
 
@@ -14,10 +15,10 @@ Set `FLOO_API_KEY` and `FLOO_ORG_ID` for your floo org. With Git and [uv](https:
 ```sh
 git clone https://github.com/getfloo/agentenv-floo.git
 cd agentenv-floo
-uv run --python 3.12 examples/hello/run.py
+uv run --python 3.12 python examples/hello/run.py
 ```
 
-The agent counts the words in `hello from floo` and prints `Word counter returned: 3 words`. The example uses a short-lived, billable floo sandbox and closes it after the request. It requires no model key. The [example configuration](examples/hello/config.toml) selects the published provider.
+The agent counts the words in `hello from floo` and prints `Word counter returned: 3 words`. The example uses a short-lived, billable floo sandbox and closes it after the request. It requires no model key. The [example configuration](examples/hello/config.toml) selects the provider from this checkout.
 
 ## Configure your own agent
 
